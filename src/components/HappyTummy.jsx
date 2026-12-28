@@ -18,11 +18,13 @@ import { resetDemo } from "../utils/demoApi";
 function Workspace({ session }) {
   const dispatch = useDispatch();
   const status = useSelector(state => state.all.employeesDataStatus);
+  const [ready,setReady]=useState(status==="success");
+  useEffect(()=>{if(status==="success")setReady(true);},[status]);
   useEffect(() => { dispatch(getEmployees()); }, [dispatch]);
   return (
     <Container maxWidth="lg" sx={{ pt: 0, pb: 6 }}>
-      {status === "loading" || status === "idle" ? <Box sx={{ display:"grid", placeItems:"center", minHeight:220, gap:2 }}><CircularProgress/><Typography>Getting your workspace ready…</Typography></Box> :
-        status === "failed" ? <Alert severity="warning" action={<Button onClick={() => dispatch(getEmployees())}>Retry</Button>}>Could not connect to the workspace. Try again in a moment.</Alert> :
+      {!ready && (status === "loading" || status === "idle") ? <Box sx={{ display:"grid", placeItems:"center", minHeight:220, gap:2 }}><CircularProgress/><Typography>Getting your workspace ready…</Typography></Box> :
+        !ready && status === "failed" ? <Alert severity="warning" action={<Button onClick={() => dispatch(getEmployees())}>Retry</Button>}>Could not connect to the workspace. Try again in a moment.</Alert> :
         <Suspense fallback={<Box sx={{ p:4, textAlign:"center" }}><CircularProgress/></Box>}>{session.role === "Manager" ? <ManagerSection demo={session.mode === "demo"} tenantMode={!!session.companyId}/> : <EmployeeSection demo={session.mode === "demo"}/>}</Suspense>}
     </Container>
   );
