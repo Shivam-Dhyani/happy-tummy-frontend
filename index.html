@@ -20,7 +20,7 @@
   </body>
   <script>
     // Keep one-time invitation secrets out of analytics, including URL fragments.
-    if (!location.hash.startsWith("#invite=")) {
+    if (location.pathname !== "/activate" && !location.hash.startsWith("#invite=")) {
       window.dataLayer = window.dataLayer || [];
       function gtag(){ dataLayer.push(arguments); }
       gtag("js", new Date());

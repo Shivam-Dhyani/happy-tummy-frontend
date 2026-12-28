@@ -10,7 +10,7 @@ export default defineConfig(({mode})=>{
   const redirects={
     name:"happy-tummy-api-proxy",
     generateBundle() {
-      this.emitFile({type:"asset",fileName:"_redirects",source:`/api/* ${remote}/api/:splat 200!\n`});
+      this.emitFile({type:"asset",fileName:"_redirects",source:`/api/* ${remote}/api/:splat 200!\n/activate /index.html 200\n`});
     }
   };
   return {

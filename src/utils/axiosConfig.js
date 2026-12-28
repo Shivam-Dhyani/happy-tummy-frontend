@@ -4,13 +4,13 @@ import { demoRequest } from "./demoApi";
 // The Netlify same-origin proxy forwards to the correct Render environment.
 // The signed session cookie is HttpOnly, Secure and never exposed to JavaScript.
 const axiosInstance = axios.create({baseURL:"/api",timeout:45000,withCredentials:true,headers:{"X-HT-Client":"browser"}});
-const marker="ht-live-session-v2";
+export const sessionMarker="ht-live-session-v2";
 let workspace=null;
 let controller=new AbortController();
-export const hasSavedSession=()=>{try{return localStorage.getItem(marker)==="1";}catch{return false;}};
-export const setWorkspace=(mode)=>{
+export const hasSavedSession=()=>{try{return !!localStorage.getItem(sessionMarker);}catch{return false;}};
+export const setWorkspace=(mode,{preserveMarker=false}={})=>{
   controller.abort();controller=new AbortController();workspace=mode;
-  try {if(mode==="live")localStorage.setItem(marker,"1");else localStorage.removeItem(marker);}catch {/* storage unavailable */}
+  try {if(!preserveMarker){if(mode==="live")localStorage.setItem(sessionMarker,crypto.randomUUID());else localStorage.removeItem(sessionMarker);}}catch {/* storage unavailable */}
 };
 export async function loginWorkspace(credentials){return (await axiosInstance.post("/auth/login",credentials)).data;}
 export async function registerWorkspace(credentials){return (await axiosInstance.post("/auth/register",credentials)).data;}

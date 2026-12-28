@@ -12,7 +12,7 @@ import "./Workspace.css";
 import { Provider, useDispatch, useSelector } from "react-redux";
 import { getEmployees } from "../redux/thunks/allThunk";
 import { createAppStore } from "../redux/store";
-import { setWorkspace, loginWorkspace, registerWorkspace, changeWorkspacePassword, logoutWorkspace, restoreWorkspace, hasSavedSession, acceptInvitation } from "../utils/axiosConfig";
+import { setWorkspace, loginWorkspace, registerWorkspace, changeWorkspacePassword, logoutWorkspace, restoreWorkspace, hasSavedSession, acceptInvitation, sessionMarker } from "../utils/axiosConfig";
 import { resetDemo } from "../utils/demoApi";
 
 function Workspace({ session }) {
@@ -82,15 +82,15 @@ export default function HappyTummyApp() {
   const [restoreError,setRestoreError]=useState(false);
   const [signingOut,setSigningOut] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState(null);
-  const [notice, setNotice] = useState("");
-  const openLive=useCallback(data=>{
-    setWorkspace("live");setRestoring(false);setRestoreError(false);setNotice("");setDialog(data.mustChangePassword?"password":null);
+  const [notice, setNotice] = useState(()=>window.location.pathname==="/activate"&&!inviteToken?"This activation link is incomplete. Ask your company admin for a new link.":"");
+  const openLive=useCallback((data,restored=false)=>{
+    setWorkspace("live",{preserveMarker:restored});setRestoring(false);setRestoreError(false);setNotice("");setDialog(data.mustChangePassword?"password":null);
     setSession({mode:"live",id:Date.now(),role:data.role==="manager"?"Manager":"Employee",name:data.name,email:data.email,companyName:data.companyName,companyId:data.companyId,mustChangePassword:data.mustChangePassword,store:createAppStore()});
-    if(window.location.hash.startsWith("#invite="))window.history.replaceState(null,"",window.location.pathname+window.location.search);
+    if(window.location.hash.startsWith("#invite=")||window.location.pathname==="/activate")window.history.replaceState(null,"","/");
     setInviteToken(null);
     window.scrollTo({top:0,behavior:"auto"});
   },[]);
-  const clearInvite=()=>{if(window.location.hash.startsWith("#invite="))window.history.replaceState(null,"",window.location.pathname+window.location.search);setInviteToken(null);};
+  const clearInvite=()=>{if(window.location.hash.startsWith("#invite=")||window.location.pathname==="/activate")window.history.replaceState(null,"","/");setInviteToken(null);};
   const clearSession=useCallback(()=>{
     setWorkspace(null);setSession(null);setRestoring(false);setRestoreError(false);
   },[]);
@@ -104,7 +104,7 @@ export default function HappyTummyApp() {
   useEffect(()=>{
     if(!restoring)return;
     const abort=new AbortController();
-    restoreWorkspace(abort.signal).then(data=>{if(!abort.signal.aborted)openLive(data);}).catch(err=>{
+    restoreWorkspace(abort.signal).then(data=>{if(!abort.signal.aborted)openLive(data,true);}).catch(err=>{
       if(abort.signal.aborted)return;
       if(err.response?.status===401){clearSession();setNotice("Your session expired. Please sign in again.");setDialog("login");}
       else{setRestoreError(true);setRestoring(false);}
@@ -113,10 +113,20 @@ export default function HappyTummyApp() {
   },[restoring,openLive,clearSession]);
   useEffect(()=>{
     const install=event=>{event.preventDefault();setDeferredPrompt(event);};
+    const checkInvite=()=>{
+      const token=new URLSearchParams(window.location.hash.slice(1)).get("invite");
+      if(token){setInviteToken(token);setDialog("invite");setRestoring(false);setRestoreError(false);}
+    };
     const expired=()=>{clearSession();setNotice("Your workspace session expired. Please sign in again.");setDialog("login");};
+    const syncTabs=event=>{
+      if(event.key!==sessionMarker && event.key!==null)return;
+      if(window.location.pathname==="/activate"||window.location.hash.startsWith("#invite="))return;
+      setWorkspace(null,{preserveMarker:true});setSession(null);setDialog(null);setRestoreError(false);
+      setRestoring(hasSavedSession());
+    };
     const passwordRequired=()=>{setSession(previous=>previous?{...previous,mustChangePassword:true}:previous);setDialog("password");};
-    window.addEventListener("beforeinstallprompt",install);window.addEventListener("ht-session-expired",expired);window.addEventListener("ht-password-required",passwordRequired);
-    return()=>{window.removeEventListener("beforeinstallprompt",install);window.removeEventListener("ht-session-expired",expired);window.removeEventListener("ht-password-required",passwordRequired);};
+    window.addEventListener("storage",syncTabs);window.addEventListener("hashchange",checkInvite);window.addEventListener("beforeinstallprompt",install);window.addEventListener("ht-session-expired",expired);window.addEventListener("ht-password-required",passwordRequired);
+    return()=>{window.removeEventListener("storage",syncTabs);window.removeEventListener("hashchange",checkInvite);window.removeEventListener("beforeinstallprompt",install);window.removeEventListener("ht-session-expired",expired);window.removeEventListener("ht-password-required",passwordRequired);};
   },[clearSession]);
   function openDemo(role){setWorkspace("demo");setNotice("");setSession({mode:"demo",role,id:Date.now(),store:createAppStore()});window.scrollTo({top:0,behavior:"auto"});}
   async function install() { if (!deferredPrompt) return; try { await deferredPrompt.prompt(); await deferredPrompt.userChoice; } finally { setDeferredPrompt(null); } }
@@ -146,7 +156,7 @@ export default function HappyTummyApp() {
           {!session.mustChangePassword&&<Provider store={session.store} key={session.id}><Workspace session={session}/></Provider>}
         </div>
       )}
-      {dialog&&<AccessDialog key={dialog} kind={dialog} forced={dialog==="password"&&!!session?.mustChangePassword} inviteToken={inviteToken} onClose={()=>{if(dialog==="invite")clearInvite();setDialog(null);}} onSignOut={home} onSuccess={openLive} onSwitch={setDialog}/>}
+      {dialog&&<AccessDialog key={dialog} kind={dialog} forced={dialog==="password"&&!!session?.mustChangePassword} inviteToken={inviteToken} onClose={()=>{if(dialog==="invite"){clearInvite();if(!session&&hasSavedSession())setRestoring(true);}setDialog(null);}} onSignOut={home} onSuccess={openLive} onSwitch={setDialog}/>}
     </>
   );
 }
