@@ -7,6 +7,7 @@
       type="image/svg+xml"
       href="./src/assets/happy_tummy_mascot-icon.svg"
     />
+    <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#176bc0" />
@@ -17,19 +18,17 @@
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
-  <!-- Google tag for Adding Google Analytics (gtag.js) -->
-  <script
-    async
-    src="https://www.googletagmanager.com/gtag/js?id=G-0QMXMW3ZLV"
-  ></script>
   <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() {
-      dataLayer.push(arguments);
+    // Keep one-time invitation secrets out of analytics, including URL fragments.
+    if (!location.hash.startsWith("#invite=")) {
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){ dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-0QMXMW3ZLV", {page_location:location.origin+location.pathname});
+      const analytics=document.createElement("script");
+      analytics.async=true;
+      analytics.src="https://www.googletagmanager.com/gtag/js?id=G-0QMXMW3ZLV";
+      document.head.appendChild(analytics);
     }
-    gtag("js", new Date());
-
-    gtag("config", "G-0QMXMW3ZLV");
   </script>
 </html>
-
