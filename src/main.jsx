@@ -1,4 +1,6 @@
 import React from "react";
+import { ThemeProvider, CssBaseline } from "@mui/material";
+import theme from "./theme";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import "./index.css";
@@ -10,7 +12,7 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <Provider store={store}>
+    <ThemeProvider theme={theme}><CssBaseline/><Provider store={store}>
       <LocalizationProvider dateAdapter={AdapterDayjs}>
         <App />
         <ToastContainer
@@ -26,6 +28,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
           // theme="colored"
         />
       </LocalizationProvider>
-    </Provider>
+    </Provider></ThemeProvider>
   </React.StrictMode>
 );
+

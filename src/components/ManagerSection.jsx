@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 import React from "react";
 import { Box, BottomNavigation, BottomNavigationAction } from "@mui/material";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
@@ -7,7 +8,7 @@ import TiffinOrders from "./TiffinOrders";
 import ManageEmployees from "./ManageEmployees";
 import AddMenu from "./AddMenu";
 
-const ManagerSection = () => {
+const ManagerSection = ({ demo }) => {
   const [tabIndex, setTabIndex] = React.useState(0);
 
   const handleTabChange = (_, newValue) => {
@@ -32,7 +33,7 @@ const ManagerSection = () => {
         {tabIndex === 1 && <TiffinOrders />}
 
         {/* Manage Employees Tab */}
-        {tabIndex === 2 && <ManageEmployees />}
+        {tabIndex === 2 && <ManageEmployees demo={demo} />}
       </Box>
 
       {/* Bottom Navigation Tabs */}
@@ -46,7 +47,8 @@ const ManagerSection = () => {
           left: 0,
           right: 0,
           height: "64px",
-          backgroundColor: "#f0f0f0",
+          backgroundColor: "#ffffff",
+          zIndex: 10,
         }}
       >
         <BottomNavigationAction
@@ -67,3 +69,4 @@ const ManagerSection = () => {
 };
 
 export default ManagerSection;
+

@@ -12,7 +12,8 @@ export default defineConfig({
         enabled: true, // Enables PWA in dev mode
         type: "module",
       },
-      manifest: "./public/manifest.json", // Use your existing manifest.json
+      manifest: false, // Use public/manifest.json linked by index.html
     }),
   ],
 });
+

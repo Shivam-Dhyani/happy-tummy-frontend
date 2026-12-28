@@ -1,58 +1,32 @@
 import axios from "axios";
+import { demoRequest } from "./demoApi";
 
-const baseURL = import.meta.env.VITE_REACT_APP_API_URL;
-
-const axiosInstance = axios.create({
-  baseURL,
-});
-
-// Add a request interceptor to set the Authorization header before each request
-axiosInstance?.interceptors?.request?.use(async (config) => {
-  try {
-    const token = localStorage.getItem("auth_token");
-    config.headers.Authorization = `Bearer ${token}`;
-  } catch (error) {
-    console.error("Failed to retrieve access token:", error);
-  }
-  return config;
-});
-
-const axiosService = {
-  get: async (url, params) => {
-    try {
-      const response = await axiosInstance.get(url, { params });
-      return response;
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  post: async (url, data) => {
-    try {
-      const response = await axiosInstance.post(url, data);
-      return response;
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  put: async (url, data) => {
-    try {
-      const response = await axiosInstance.put(url, data);
-      return response;
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  delete: async (url) => {
-    try {
-      const response = await axiosInstance.delete(url);
-      return response;
-    } catch (error) {
-      throw error;
-    }
-  },
+const baseURL = import.meta.env.VITE_REACT_APP_API_URL || "https://happy-tummy-backend.onrender.com/api";
+const axiosInstance = axios.create({ baseURL, timeout: 45000 });
+let workspace = null;
+let accessToken = null;
+let controller = new AbortController();
+export const setWorkspace = (mode, token = null) => {
+  controller.abort();
+  controller = new AbortController();
+  workspace = mode;
+  accessToken = token;
 };
-
-export default axiosService;
+export async function loginWorkspace(credentials) {
+  const response = await axiosInstance.post("/auth/login", credentials);
+  return response.data;
+}
+const request = (method, url, data, params) => {
+  if (workspace === "demo") return demoRequest(method.toUpperCase(), url, data);
+  if (workspace !== "live" || !accessToken) return Promise.reject(new Error("Sign in first."));
+  return axiosInstance.request({ method, url, data, params, signal: controller.signal, headers: { Authorization: `Bearer ${accessToken}` } }).catch(error => {
+    if (error.response?.status === 401) window.dispatchEvent(new Event("ht-session-expired"));
+    throw error;
+  });
+};
+export default {
+  get: (url, params) => request("get", url, undefined, params),
+  post: (url, data) => request("post", url, data),
+  put: (url, data) => request("put", url, data),
+  delete: (url) => request("delete", url),
+};
