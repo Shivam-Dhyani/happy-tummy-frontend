@@ -23,7 +23,8 @@ import { addTiffin, getVegtables } from "../redux/thunks/allThunk";
 import { useEffect, useRef } from "react";
 import { resetAddTiffinDataStatus } from "../redux/slices/allSlice";
 
-const EmployeeSection = () => {
+/* eslint-disable react/prop-types */
+const EmployeeSection = ({demo}) => {
   const dispatch = useDispatch();
   const formikRef = useRef();
   const {
@@ -188,7 +189,7 @@ const EmployeeSection = () => {
                       value={values.employeeId}
                       onChange={handleChange}
                       onBlur={handleBlur}
-                      disabled={employeesDataStatus !== "success"}
+                      disabled={!demo || employeesDataStatus !== "success"}
                     >
                       {employeesData.map((employee, idx) => (
                         <MenuItem key={idx} value={employee?._id}>

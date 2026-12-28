@@ -1,7 +1,7 @@
 import axios from "axios";
 import { demoRequest } from "./demoApi";
 
-const baseURL = import.meta.env.VITE_REACT_APP_API_URL || "https://happy-tummy-backend.onrender.com/api";
+const baseURL = window.location.hostname === "dev-happy-tummy-app.netlify.app" ? "https://dev-happy-tummy-backend.onrender.com/api" : import.meta.env.VITE_REACT_APP_API_URL || "https://happy-tummy-backend.onrender.com/api";
 const axiosInstance = axios.create({ baseURL, timeout: 45000 });
 let workspace = null;
 let accessToken = null;
@@ -16,6 +16,9 @@ export async function loginWorkspace(credentials) {
   const response = await axiosInstance.post("/auth/login", credentials);
   return response.data;
 }
+export async function registerWorkspace(credentials) { return (await axiosInstance.post("/auth/register", credentials)).data; }
+export async function changeWorkspacePassword(credentials) { return (await request("post", "/auth/change-password", credentials)).data; }
+export async function logoutWorkspace() { return request("post", "/auth/logout"); }
 const request = (method, url, data, params) => {
   if (workspace === "demo") return demoRequest(method.toUpperCase(), url, data);
   if (workspace !== "live" || !accessToken) return Promise.reject(new Error("Sign in first."));

@@ -11,12 +11,12 @@ const sections = [
   { label:"Menu", icon:RestaurantMenuRounded },
   { label:"Employees", icon:GroupsRounded },
 ];
-export default function ManagerSection({demo}) {
+export default function ManagerSection({demo,tenantMode}) {
   const [active,setActive]=useState(0);
   return <div className="ht-dashboard">
     <aside className="ht-side"><h2>Manage workspace</h2><nav className="ht-nav" aria-label="Manager navigation">{sections.map(({label,icon:Icon},i)=><button key={label} aria-current={active===i?"page":undefined} onClick={()=>setActive(i)}><Icon/>{label}</button>)}</nav></aside>
     <section className="ht-content" key={active}>
-      {active===0?<TiffinOrders/>:active===1?<AddMenu/>:<ManageEmployees demo={demo}/>}
+      {active===0?<TiffinOrders/>:active===1?<AddMenu/>:<ManageEmployees demo={demo} tenantMode={tenantMode}/>}
     </section>
   </div>;
 }

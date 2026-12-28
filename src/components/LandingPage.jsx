@@ -16,7 +16,7 @@ const meals = [
   { label: "Only sabji", price: "Menu price", note: "Just the sabji" },
 ];
 
-const LandingPage = ({ onDemo, onLogin }) => {
+const LandingPage = ({ onDemo, onLogin, onRegister }) => {
   const [selectedMeal, setSelectedMeal] = useState(0);
   return (
     <main className="ht-landing">
@@ -28,6 +28,7 @@ const LandingPage = ({ onDemo, onLogin }) => {
           <div className="ht-actions">
             <button className="ht-button ht-primary" onClick={() => onDemo("Employee")}>Try the demo <ArrowForwardRounded /></button>
             <button className="ht-button ht-secondary" onClick={onLogin}><LockRounded fontSize="small"/> Workspace login</button>
+            <button className="ht-text-button" onClick={onRegister}>Create company workspace <ArrowForwardRounded fontSize="small"/></button>
           </div>
           <div className="ht-trust"><CheckCircleRounded fontSize="small"/> No account needed for the demo · Sample data only</div>
         </div>
