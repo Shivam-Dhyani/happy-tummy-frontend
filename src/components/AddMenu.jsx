@@ -69,10 +69,11 @@ const AddMenu = () => {
   };
 
   return (
-    <Box p={3}>
-      <Typography variant="h6" marginBottom={2}>
+    <Box p={{xs:2,sm:3}}>
+      <Typography variant="h5" component="h2" marginBottom={1}>
         Add Menu
       </Typography>
+      <Typography color="text.secondary" variant="body2" sx={{mb:2}}>Choose a date and publish the available sabjis and prices.</Typography>
       <Formik
         innerRef={formikRef}
         initialValues={initialValues}
@@ -138,7 +139,7 @@ const AddMenu = () => {
 
                       <FormControl fullWidth>
                         <TextField
-                          label="Price"
+                          label="Price (₹)"
                           type="number"
                           name={`vegetables[${index}].price`}
                           value={vegetable.price}
@@ -200,3 +201,4 @@ const AddMenu = () => {
 };
 
 export default AddMenu;
+

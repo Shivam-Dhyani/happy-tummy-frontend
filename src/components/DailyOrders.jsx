@@ -1,198 +1,37 @@
-import React, { useEffect, useState } from "react";
-import _ from "lodash";
-import {
-  Box,
-  Typography,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  List,
-  ListItem,
-  ListItemText,
-  Divider,
-  CircularProgress,
-} from "@mui/material";
+import { useEffect,useState } from "react";
+import { Box,Typography,Button,Dialog,DialogActions,DialogContent,DialogTitle,CircularProgress,Alert,Chip } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
+import WhatsAppRounded from "@mui/icons-material/WhatsApp";
+import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
 import dayjs from "dayjs";
-import { useDispatch, useSelector } from "react-redux";
-import { getTiffinsForDate } from "../redux/thunks/allThunk";
-import { convertUTCDateToIST } from "../utils/dateConfig";
-import { handleSendMessage } from "../utils/whatsappConfig";
-
-const DailyOrders = () => {
-  const dispatch = useDispatch();
-  const [openDialog, setOpenDialog] = useState(false);
-  const [orderDate, setOrderDate] = useState(dayjs().add(1, "day"));
-  const [messagePreview, setMessagePreview] = useState("");
-
-  const { tiffinsDateData, tiffinsDateDataStatus } = useSelector(
-    (state) => state.all
-  );
-
-  const generateWhatsAppMessage = () => {
-    // Get the order date from the first tiffin data
-    const orderDateUTC = tiffinsDateData[0]?.date;
-    if (!orderDateUTC) return;
-
-    // Convert orderDate from UTC to IST using moment
-    const orderDateIST = convertUTCDateToIST(orderDateUTC, "DD MMM, YYYY");
-
-    // Group by tiffin type and vegetable
-    const groupedOrders = _.groupBy(tiffinsDateData, "tiffinType");
-    const orderTypes = ["full", "half", "only-sabji"];
-
-    const messageSections = orderTypes
-      .map((type) => {
-        const orders = groupedOrders[type] || [];
-        if (orders.length === 0) return "";
-
-        // Map count of each vegetable
-        const vegetableCounts = _.countBy(
-          orders,
-          (order) => order.vegetableId.name
-        );
-        const vegetableLines = Object.entries(vegetableCounts)
-          .map(([name, count]) => `${name} (${count})`)
-          .join("\n    ");
-
-        const header =
-          type === "full"
-            ? "Full Tiffins"
-            : type === "half"
-            ? "Half Tiffins"
-            : "Only-Sabji Tiffins";
-        return `*${header}*\n    ${vegetableLines}`;
-      })
-      .filter(Boolean) // Remove any empty sections
-      .join("\n\n"); // Separate each section with two new lines
-
-    // Add order date at the beginning of the message
-    const finalMessage = `Order Date: ${orderDateIST}\n\n${messageSections}`;
-
-    setMessagePreview(finalMessage);
-    setOpenDialog(true);
-  };
-
-  useEffect(() => {
-    const dateWithZeroTime = dayjs(orderDate)
-      .hour(0)
-      .minute(0)
-      .second(0)
-      .millisecond(0);
-    const getTiffinsPayload = {
-      start: dateWithZeroTime.toISOString(),
-    };
-    dispatch(getTiffinsForDate(getTiffinsPayload));
-  }, [orderDate, dispatch]);
-
-  return (
-    <Box>
-      {/* Select Order Date */}
-      <Box display="flex" justifyContent="center">
-        <DatePicker
-          format="DD/MM/YYYY"
-          sx={{ margin: 2, width: "90%" }}
-          label="Select Order Date"
-          value={orderDate}
-          onChange={(newValue) => setOrderDate(newValue)}
-        />
-      </Box>
-
-      {/* Order List */}
-      {tiffinsDateDataStatus === "loading" ? (
-        <Box
-          height={400}
-          display="flex"
-          justifyContent="center"
-          alignItems="center"
-        >
-          <CircularProgress size={50} />
-        </Box>
-      ) : tiffinsDateData.length ? (
-        <Box
-          sx={{
-            maxHeight: "38vh", // Adjust this height as per your UI needs
-            overflowY: "auto", // Enable vertical scrolling
-            border: "1px solid #ddd", // Optional: Add a border for better UI distinction
-            borderRadius: "4px",
-            padding: "8px",
-          }}
-        >
-          <List>
-            {tiffinsDateData?.map((order, index) => (
-              <React.Fragment key={index}>
-                <ListItem>
-                  <ListItemText
-                    primary={order?.employeeId?.name}
-                    secondary={`Tiffin: ${_.capitalize(
-                      order?.tiffinType
-                    )} | Vegetable: ${order?.vegetableId?.name}`}
-                  />
-                </ListItem>
-                <Divider />
-              </React.Fragment>
-            ))}
-          </List>
-        </Box>
-      ) : (
-        <Typography color="textSecondary" textAlign="center">
-          No Order Available for this date!
-        </Typography>
-      )}
-
-      {/* Button to Generate WhatsApp Message */}
-      {tiffinsDateData?.length && tiffinsDateDataStatus === "success" ? (
-        <Box
-          sx={{
-            marginTop: 2,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <Button
-            variant="contained"
-            color="primary"
-            startIcon={<WhatsAppIcon />}
-            onClick={generateWhatsAppMessage}
-            disabled={!tiffinsDateData?.length}
-          >
-            Generate WhatsApp Message
-          </Button>
-        </Box>
-      ) : (
-        ""
-      )}
-
-      {/* WhatsApp Message Preview Dialog */}
-      <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
-        <DialogTitle bgcolor="#F0F0F0">WhatsApp Message Preview</DialogTitle>
-        <DialogContent dividers>
-          <Typography component="pre">{messagePreview}</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => setOpenDialog(false)}
-            color="secondary"
-            variant="outlined"
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={() => handleSendMessage(messagePreview)}
-            color="primary"
-            variant="outlined"
-            startIcon={<WhatsAppIcon />}
-          >
-            Send Message
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
-  );
-};
-
-export default DailyOrders;
+import {useDispatch,useSelector} from "react-redux";
+import {getTiffinsForDate} from "../redux/thunks/allThunk";
+import {convertUTCDateToIST} from "../utils/dateConfig";
+import {handleSendMessage} from "../utils/whatsappConfig";
+import {calculateTiffinCost} from "../utils/tiffinConfig";
+const types=[["full","Full tiffins"],["half","Half tiffins"],["only-sabji","Only sabji"]];
+export default function DailyOrders(){
+ const dispatch=useDispatch();
+ const [date,setDate]=useState(dayjs().add(1,"day"));
+ const [message,setMessage]=useState("");
+ const {tiffinsDateData:orders,tiffinsDateDataStatus:status}=useSelector(s=>s.all);
+ const fetchOrders=()=>dispatch(getTiffinsForDate({start:date.startOf("day").toISOString()}));
+ useEffect(()=>{if(date?.isValid())dispatch(getTiffinsForDate({start:date.startOf("day").toISOString()}));},[date,dispatch]);
+ const count=type=>orders.filter(o=>o.tiffinType===type).length;
+ const preview=()=>{
+   const sections=types.map(([type,label])=>{
+     const selected=orders.filter(o=>o.tiffinType===type);
+     const counts=selected.reduce((acc,o)=>{const n=o.vegetableId?.name||"Unknown item";acc[n]=(acc[n]||0)+1;return acc;},{});
+     return selected.length?`*${label}*\n${Object.entries(counts).map(([n,c])=>`${n} (${c})`).join("\n")}`:"";
+   }).filter(Boolean).join("\n\n");
+   setMessage(`Order Date: ${convertUTCDateToIST(orders[0]?.date,"DD MMM, YYYY")}\n\n${sections}`);
+ };
+ return <Box>
+   <Box sx={{display:"flex",flexWrap:"wrap",gap:1,alignItems:"center",justifyContent:"space-between",mb:2}}><DatePicker label="Order date" format="DD/MM/YYYY" value={date} onChange={v=>v?.isValid()&&setDate(v)} sx={{maxWidth:250,flex:1}}/><Button variant="contained" startIcon={<WhatsAppRounded/>} disabled={status!=="success"||!orders.length} onClick={preview}>Share daily count</Button></Box>
+   {status==="loading"?<Box sx={{textAlign:"center",py:5}}><CircularProgress/></Box>:status==="failed"?<Alert severity="warning" action={<Button onClick={fetchOrders}>Retry</Button>}>Couldn't load orders.</Alert>:<>
+   <div className="ht-stat-grid">{types.map(([type,label])=><div className="ht-stat" key={type}><span>{label}</span><strong>{count(type)}</strong></div>)}</div>
+   <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}><Typography fontWeight={800}>Orders for {date.format("DD MMM")}</Typography><Chip label={`${orders.length} total`} size="small" color="primary" variant="outlined"/></Box>
+   <div className="ht-list">{orders.length?orders.map((o,i)=><div className="ht-order-row" key={o._id||i}><span className="ht-avatar">{(o.employeeId?.name||"?").slice(0,2).toUpperCase()}</span><div><strong>{o.employeeId?.name||"Employee"}</strong><small>{types.find(x=>x[0]===o.tiffinType)?.[1]||o.tiffinType} · {o.vegetableId?.name||"Menu item"}</small></div><strong>₹{calculateTiffinCost(o)}</strong></div>):<div className="ht-empty"><ReceiptLongRounded/><Typography fontWeight={700}>No orders for this date</Typography><Typography variant="body2">Orders will appear as employees choose their meals.</Typography></div>}</div></>}
+   <Dialog open={!!message} onClose={()=>setMessage("")} fullWidth maxWidth="xs"><DialogTitle>Daily lunch count</DialogTitle><DialogContent><Typography component="pre" sx={{whiteSpace:"pre-wrap",fontFamily:"inherit",bgcolor:"#f4f9ff",p:2,borderRadius:3}}>{message}</Typography></DialogContent><DialogActions><Button onClick={()=>setMessage("")}>Close</Button><Button variant="contained" startIcon={<WhatsAppRounded/>} onClick={()=>handleSendMessage(message)}>Open WhatsApp</Button></DialogActions></Dialog>
+ </Box>
+}

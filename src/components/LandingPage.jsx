@@ -23,7 +23,7 @@ const LandingPage = ({ onDemo, onLogin }) => {
       <section className="ht-hero ht-shell" aria-labelledby="hero-title">
         <div className="ht-hero-copy">
           <span className="ht-eyebrow"><span className="ht-dot"/> Your tiffin, simplified.</span>
-          <h1 id="hero-title">Good food.<br/><em>Less fuss.</em></h1>
+          <h1 id="hero-title">Your tiffin.<br/><em>Sorted.</em></h1>
           <p>Plan tomorrow’s lunch, manage your team’s tiffins and track expenses — all from one happy little space.</p>
           <div className="ht-actions">
             <button className="ht-button ht-primary" onClick={() => onDemo("Employee")}>Try the demo <ArrowForwardRounded /></button>
@@ -52,7 +52,7 @@ const LandingPage = ({ onDemo, onLogin }) => {
       </section>
       <section className="ht-roles" id="explore" aria-labelledby="roles-title">
         <div className="ht-shell">
-          <div className="ht-section-title"><span className="ht-eyebrow">Two ways to use Happy Tummy</span><h2 id="roles-title">Everyone gets a <em>seat at the table.</em></h2></div>
+          <div className="ht-section-title"><span className="ht-eyebrow">Two ways to use Happy Tummy</span><h2 id="roles-title">One workspace.<br/><em>Everyone at the table.</em></h2></div>
           <div className="ht-role-grid">
             <article className="ht-role-card">
               <div className="ht-role-icon ht-role-employee"><RestaurantRounded/></div>

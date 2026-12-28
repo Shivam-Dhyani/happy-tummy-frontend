@@ -7,7 +7,8 @@ import DownloadRounded from "@mui/icons-material/DownloadRounded";
 import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
 const ManagerSection = lazy(() => import("./ManagerSection"));
 import LandingPage from "./LandingPage";
-const EmployeeSection = lazy(() => import("./EmployeeSection"));
+const EmployeeSection = lazy(() => import("./EmployeeWorkspace"));
+import "./Workspace.css";
 import { Provider, useDispatch, useSelector } from "react-redux";
 import { getEmployees } from "../redux/thunks/allThunk";
 import { createAppStore } from "../redux/store";
@@ -19,10 +20,10 @@ function Workspace({ session }) {
   const status = useSelector(state => state.all.employeesDataStatus);
   useEffect(() => { dispatch(getEmployees()); }, [dispatch]);
   return (
-    <Container maxWidth="md" sx={{ pt: 3, pb: 10 }}>
+    <Container maxWidth="lg" sx={{ pt: 0, pb: 6 }}>
       {status === "loading" || status === "idle" ? <Box sx={{ display:"grid", placeItems:"center", minHeight:220, gap:2 }}><CircularProgress/><Typography>Getting your workspace ready…</Typography></Box> :
         status === "failed" ? <Alert severity="warning" action={<Button onClick={() => dispatch(getEmployees())}>Retry</Button>}>Could not connect to the workspace. Try again in a moment.</Alert> :
-        <Suspense fallback={<Box sx={{ p:4, textAlign:"center" }}><CircularProgress/></Box>}>{session.role === "Manager" ? <ManagerSection demo={session.mode === "demo"}/> : <EmployeeSection/>}</Suspense>}
+        <Suspense fallback={<Box sx={{ p:4, textAlign:"center" }}><CircularProgress/></Box>}>{session.role === "Manager" ? <ManagerSection demo={session.mode === "demo"}/> : <EmployeeSection demo={session.mode === "demo"}/>}</Suspense>}
     </Container>
   );
 }
@@ -88,9 +89,9 @@ export default function HappyTummyApp() {
   async function install() { if (!deferredPrompt) return; try { await deferredPrompt.prompt(); await deferredPrompt.userChoice; } finally { setDeferredPrompt(null); } }
   return (
     <>
-      <AppBar position="sticky" elevation={0} sx={{ bgcolor:"rgba(249,247,239,.94)", backdropFilter:"blur(14px)", borderBottom:"1px solid #d9e4d9", color:"#143a32" }}>
+      <AppBar position="sticky" elevation={0} sx={{ bgcolor:"rgba(244,249,255,.94)", backdropFilter:"blur(14px)", borderBottom:"1px solid #dbe7f5", color:"#15365e" }}>
         <Toolbar sx={{ maxWidth:1168, width:"100%", mx:"auto", minHeight:{ xs:68, sm:76 }, justifyContent:"space-between", gap:1, px:{ xs:2, sm:3 } }}>
-          <Button color="inherit" onClick={home} startIcon={<RestaurantRounded sx={{ color:"#17674f" }}/>} sx={{ fontSize:{ xs:"1rem", sm:"1.2rem" }, fontWeight:850, p:0, whiteSpace:"nowrap", minWidth:0 }}>Happy Tummy</Button>
+          <Button color="inherit" onClick={home} startIcon={<RestaurantRounded sx={{ color:"#176bc0" }}/>} sx={{ fontSize:{ xs:"1rem", sm:"1.2rem" }, fontWeight:850, p:0, whiteSpace:"nowrap", minWidth:0 }}>Happy Tummy</Button>
           <Stack direction="row" alignItems="center" spacing={1}>
             {deferredPrompt && <Button onClick={install} startIcon={<DownloadRounded/>} sx={{ display:{ xs:"none", sm:"inline-flex" }}}>Install</Button>}
             {session ? <Button onClick={home} startIcon={<ArrowBackRounded/>} size="small" variant="outlined">{session.mode === "live" ? "Sign out" : "Home"}</Button> : <Button variant="outlined" onClick={() => setLoginOpen(true)} startIcon={<LockRounded/>} size="small">Sign in</Button>}
@@ -99,9 +100,9 @@ export default function HappyTummyApp() {
       </AppBar>
       {notice && <Alert severity="info" onClose={() => setNotice("")}>{notice}</Alert>}
       {!session ? <LandingPage onDemo={openDemo} onLogin={() => setLoginOpen(true)}/> : (
-        <>
-          <Container maxWidth="md" sx={{ pt:3 }}>
-            <Box sx={{ borderRadius:5, bgcolor:"#e6f0e7", p:{ xs:2,sm:3 } }}>
+        <div className="ht-app">
+          <Container maxWidth="lg" sx={{ pt:3 }}>
+            <Box className="ht-workspace-head">
               <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
                 <Box><Chip label={session.mode === "demo" ? "Interactive demo · fictional data" : "Private workspace"} color={session.mode === "demo" ? "secondary" : "success"} size="small"/><Typography variant="h4" sx={{ mt:1,fontWeight:800, letterSpacing:"-.045em" }}>{session.role === "Manager" ? "Manager workspace" : "Order your tiffin"}</Typography>{session.name && <Typography color="text.secondary">Welcome, {session.name}</Typography>}</Box>
                 {session.mode === "demo" && <Stack spacing={1}><ToggleButtonGroup size="small" exclusive value={session.role} onChange={(_, role) => role && openDemo(role)} aria-label="Demo role"><ToggleButton value="Employee">Employee</ToggleButton><ToggleButton value="Manager">Manager</ToggleButton></ToggleButtonGroup><Button size="small" onClick={() => { resetDemo(); openDemo(session.role); }}>Reset sample data</Button></Stack>}
@@ -109,7 +110,7 @@ export default function HappyTummyApp() {
             </Box>
           </Container>
           <Provider store={session.store} key={session.id}><Workspace session={session}/></Provider>
-        </>
+        </div>
       )}
       <LoginDialog open={loginOpen} onClose={() => setLoginOpen(false)} onSuccess={openLive}/>
     </>

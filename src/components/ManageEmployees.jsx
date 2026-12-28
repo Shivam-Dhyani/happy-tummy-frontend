@@ -8,11 +8,10 @@ import {
   DialogContent,
   DialogTitle,
   TextField,
-  List,
-  ListItem,
-  ListItemText,
+  Chip,
+  Stack,
+  Alert,
   Typography,
-  IconButton,
   CircularProgress,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
@@ -63,61 +62,17 @@ const ManageEmployees = ({ demo }) => {
   }, [addEmployeeDataStatus]);
 
   return (
-    <Box p={3}>
-      {/* Employee List */}
-      <Box>
-        <Typography
-          variant="h6"
-          gutterBottom
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          Employee List
-          <IconButton
-            edge="end"
-            color="primary"
-            onClick={handleClickOpen}
-            aria-label="add employee"
-            disabled={employeesDataStatus === "loading"}
-          >
-            <AddIcon />
-          </IconButton>
-        </Typography>
-
-        {employeesDataStatus === "loading" ? (
-          <Box
-            height={400}
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-          >
-            <CircularProgress size={50} />
-          </Box>
-        ) : employeesData.length > 0 ? (
-          <List
-            sx={{
-              height: "65vh", // Adjust this height as per your UI needs
-              overflowY: "auto", // Enable vertical scrolling
-              border: "1px solid #ddd", // Optional: Add a border for better UI distinction
-              borderRadius: "4px",
-              padding: "8px",
-            }}
-          >
-            {employeesData.map((employee, index) => (
-              <ListItem key={index} divider>
-                <ListItemText primary={employee?.name} secondary={!demo ? (employee.hasAccess ? "Login configured" : "No login yet") : undefined} />
-                {!demo && <Button size="small" onClick={() => { setAccess(employee); setPassword(""); setAccessError(""); }}>{employee.hasAccess ? "Reset access" : "Set password"}</Button>}
-              </ListItem>
-            ))}
-          </List>
-        ) : (
-          <Typography color="textSecondary">No employees added yet.</Typography>
-        )}
-      </Box>
-
+    <Box p={{xs:2,sm:3}}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} flexWrap="wrap" mb={2}>
+        <Box><Typography variant="h5" component="h2">Employees</Typography><Typography variant="body2" color="text.secondary">Manage your team and workspace access.</Typography></Box>
+        <Button variant="contained" startIcon={<AddIcon/>} onClick={handleClickOpen}>Add employee</Button>
+      </Stack>
+      {employeesDataStatus === "loading" ? <Box sx={{py:5,textAlign:"center"}}><CircularProgress/></Box> :
+      employeesDataStatus === "failed" ? <Alert severity="warning" action={<Button onClick={()=>dispatch(getEmployees())}>Retry</Button>}>Unable to load employees.</Alert> :
+      <>
+        <div className="ht-stat-grid"><div className="ht-stat"><span>Team members</span><strong>{employeesData.length}</strong></div><div className="ht-stat"><span>Login configured</span><strong>{demo ? "—" : employeesData.filter(e=>e.hasAccess).length}</strong></div><div className="ht-stat"><span>Not configured</span><strong>{demo ? "—" : employeesData.filter(e=>!e.hasAccess).length}</strong></div></div>
+        <div className="ht-list">{employeesData.length ? employeesData.map(employee=><div className="ht-order-row" key={employee._id}><span className="ht-avatar">{employee.name.slice(0,2).toUpperCase()}</span><div><strong>{employee.name}</strong><small>{demo ? "Sample employee" : employee.hasAccess ? "Login configured" : "No login yet"}</small></div>{demo ? <Chip size="small" label="Demo" variant="outlined"/> : <Button size="small" onClick={()=>{setAccess(employee);setPassword("");setAccessError("");}}>{employee.hasAccess?"Reset access":"Set password"}</Button>}</div>) : <div className="ht-empty"><Typography fontWeight={700}>Your team is empty</Typography><Typography variant="body2">Add employees to start managing lunches.</Typography></div>}</div>
+      </>}
       <Dialog open={!!access} onClose={() => { if (!saving) { setAccess(null); setPassword(""); } }} fullWidth maxWidth="xs">
         <DialogTitle>Set login for {access?.name}</DialogTitle>
         <DialogContent><Typography color="text.secondary">Give this password privately to the employee. They sign in using their exact employee name and this password.</Typography><TextField fullWidth type="password" label="New password (12+ characters)" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} sx={{ mt:2 }}/>{accessError && <Typography color="error">{accessError}</Typography>}</DialogContent>
