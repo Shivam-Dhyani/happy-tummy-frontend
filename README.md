@@ -115,3 +115,8 @@ We welcome contributions to make **Happy Tummy** even better! Feel free to:
 ## ❤️ Acknowledgments
 
 Special thanks to everyone contributing to making organizations happier and more efficient with **Happy Tummy**.
+
+
+## Portfolio demo and live workspace
+
+The public demo uses fictional, in-memory employee, menu and order data. Both role experiences work without a backend. Reset clears only sample data. The live workspace authenticates against the configured VITE_REACT_APP_API_URL backend and keeps the session token in memory. The real backend is protected by role-based authentication.

@@ -10,6 +10,9 @@ import {
   Typography,
   Box,
   CircularProgress,
+  ToggleButton,
+  ToggleButtonGroup,
+  Alert,
 } from "@mui/material";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
@@ -89,7 +92,7 @@ const EmployeeSection = () => {
       <Formik
         innerRef={formikRef}
         initialValues={{
-          employeeId: "",
+          employeeId: employeesData.length === 1 ? employeesData[0]._id : "",
           date: dayjs().add(1, "day"),
           tiffinType: "",
           vegetableId: "",
@@ -121,6 +124,9 @@ const EmployeeSection = () => {
                   value={values.date}
                   onChange={(newValue) => {
                     setFieldValue("date", newValue);
+                    setFieldValue("vegetableId", "");
+                    setFieldValue("vegetableDateId", "");
+                    if (!newValue || !newValue.isValid()) return;
                     const getVegetablesPayload = {
                       date: dayjs(newValue)
                         .hour(0)
@@ -156,6 +162,8 @@ const EmployeeSection = () => {
                 >
                   <CircularProgress size={50} />
                 </Box>
+              ) : vegetablesDataStatus === "failed" ? (
+                <Alert severity="warning" action={<Button onClick={() => dispatch(getVegtables({ date: dayjs(values.date).startOf("day").toISOString() }))}>Retry</Button>}>Could not load this menu.</Alert>
               ) : vegetablesData.length === 0 ? (
                 <Typography color="textSecondary" textAlign="center">
                   No Vegetable Available for this date!
@@ -193,34 +201,12 @@ const EmployeeSection = () => {
                     )}
                   </FormControl>
 
-                  {/* Tiffin Type Dropdown */}
-                  <FormControl
-                    fullWidth
-                    margin="normal"
-                    error={touched.tiffinType && Boolean(errors.tiffinType)}
-                  >
-                    <InputLabel
-                      id="tiffin-type-label"
-                      sx={{ backgroundColor: "white", paddingX: "5px" }}
-                    >
-                      Tiffin Type
-                    </InputLabel>
-                    <Select
-                      labelId="tiffin-type-label"
-                      name="tiffinType"
-                      value={values.tiffinType}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                    >
-                      {tiffinTypes.map((type, idx) => (
-                        <MenuItem key={idx} value={type?.value}>
-                          {type?.name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                    {touched.tiffinType && errors.tiffinType && (
-                      <FormHelperText>{errors.tiffinType}</FormHelperText>
-                    )}
+                  <FormControl fullWidth margin="normal" error={touched.tiffinType && Boolean(errors.tiffinType)}>
+                    <Typography component="label" fontWeight={700} sx={{ mb:1 }}>Choose your meal</Typography>
+                    <ToggleButtonGroup exclusive fullWidth value={values.tiffinType} onChange={(_, value) => { if (value) { setFieldValue("tiffinType", value); setFieldTouched("tiffinType", true); } }} aria-label="Tiffin type" sx={{ gap:1, "& .MuiToggleButton-root":{borderRadius:3, border:"1px solid #cfded3", py:2, flexDirection:"column", textTransform:"none", lineHeight:1.3, px:0.5}, "& .Mui-selected":{bgcolor:"#def0e5!important",color:"#17674f!important"} }}>
+                      {tiffinTypes.map(type => <ToggleButton key={type.value} value={type.value}><Typography fontWeight={800}>{type.name}</Typography><Typography variant="caption">{type.value === "full" ? "₹100" : type.value === "half" ? "₹70" : "Menu price"}</Typography></ToggleButton>)}
+                    </ToggleButtonGroup>
+                    {touched.tiffinType && errors.tiffinType && <FormHelperText>{errors.tiffinType}</FormHelperText>}
                   </FormControl>
 
                   {/* Vegetable Dropdown */}
@@ -276,7 +262,7 @@ const EmployeeSection = () => {
                         <CircularProgress color="secondary" size={20} />
                       </Box>
                     )}
-                    Submit Order
+                    Place tiffin order
                   </Button>
                 </>
               )}
@@ -289,3 +275,4 @@ const EmployeeSection = () => {
 };
 
 export default EmployeeSection;
+
