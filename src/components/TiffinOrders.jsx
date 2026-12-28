@@ -18,8 +18,8 @@ const TiffinOrders = () => {
   };
 
   return (
-    <Box p={3}>
-      <Typography variant="h6">Tiffin Orders</Typography>
+    <Box p={{xs:2,sm:3}}>
+      <Typography variant="h5" component="h2">Tiffin orders</Typography><Typography color="text.secondary" variant="body2">Daily meal counts and monthly billing.</Typography>
 
       {/* Order Type Toggle (Daily/Monthly) */}
       <ToggleButtonGroup
@@ -29,6 +29,8 @@ const TiffinOrders = () => {
         onChange={handleOrderTypeChange}
         sx={{
           marginY: 2,
+          width: "100%",
+          "& .MuiToggleButton-root": { flex: 1 },
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
@@ -46,3 +48,4 @@ const TiffinOrders = () => {
 };
 
 export default TiffinOrders;
+

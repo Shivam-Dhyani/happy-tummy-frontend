@@ -1,72 +1,22 @@
 /* eslint-disable react/prop-types */
-import React from "react";
-import { Box, BottomNavigation, BottomNavigationAction } from "@mui/material";
-import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
-import AssignmentIcon from "@mui/icons-material/Assignment";
-import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import { useState } from "react";
+import RestaurantMenuRounded from "@mui/icons-material/RestaurantMenuRounded";
+import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
+import GroupsRounded from "@mui/icons-material/GroupsRounded";
 import TiffinOrders from "./TiffinOrders";
 import ManageEmployees from "./ManageEmployees";
 import AddMenu from "./AddMenu";
-
-const ManagerSection = ({ demo }) => {
-  const [tabIndex, setTabIndex] = React.useState(0);
-
-  const handleTabChange = (_, newValue) => {
-    setTabIndex(newValue);
-  };
-
-  return (
-    <Box
-      sx={{
-        width: "100%",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-      }}
-    >
-      {/* Main Content Section */}
-      <Box sx={{ flex: 1, paddingBottom: "64px" }}>
-        {/* Today's Menu Tab */}
-        {tabIndex === 0 && <AddMenu />}
-
-        {/* Tiffin Orders Tab */}
-        {tabIndex === 1 && <TiffinOrders />}
-
-        {/* Manage Employees Tab */}
-        {tabIndex === 2 && <ManageEmployees demo={demo} />}
-      </Box>
-
-      {/* Bottom Navigation Tabs */}
-      <BottomNavigation
-        value={tabIndex}
-        onChange={handleTabChange}
-        showLabels
-        sx={{
-          position: "fixed",
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: "64px",
-          backgroundColor: "#ffffff",
-          zIndex: 10,
-        }}
-      >
-        <BottomNavigationAction
-          label="Add Menu"
-          icon={<RestaurantMenuIcon />}
-        />
-        <BottomNavigationAction
-          label="Tiffin Orders"
-          icon={<AssignmentIcon />}
-        />
-        <BottomNavigationAction
-          label="Manage Employee"
-          icon={<PersonAddIcon />}
-        />
-      </BottomNavigation>
-    </Box>
-  );
-};
-
-export default ManagerSection;
-
+const sections = [
+  { label:"Orders", icon:ReceiptLongRounded },
+  { label:"Menu", icon:RestaurantMenuRounded },
+  { label:"Employees", icon:GroupsRounded },
+];
+export default function ManagerSection({demo}) {
+  const [active,setActive]=useState(0);
+  return <div className="ht-dashboard">
+    <aside className="ht-side"><h2>Manage workspace</h2><nav className="ht-nav" aria-label="Manager navigation">{sections.map(({label,icon:Icon},i)=><button key={label} aria-current={active===i?"page":undefined} onClick={()=>setActive(i)}><Icon/>{label}</button>)}</nav></aside>
+    <section className="ht-content" key={active}>
+      {active===0?<TiffinOrders/>:active===1?<AddMenu/>:<ManageEmployees demo={demo}/>}
+    </section>
+  </div>;
+}

@@ -85,9 +85,9 @@ const EmployeeSection = () => {
   }, [addTiffinDataStatus, dispatch]);
 
   return (
-    <Container>
-      <Typography pt={3} variant="h6" marginBottom={1}>
-        Select Your Tiffin
+    <Container sx={{ px:{xs:2,sm:3}, pb:3 }}>
+      <Typography pt={3} variant="h5" component="h2" marginBottom={1}>
+        Choose your tiffin
       </Typography>
       <Formik
         innerRef={formikRef}
@@ -203,7 +203,7 @@ const EmployeeSection = () => {
 
                   <FormControl fullWidth margin="normal" error={touched.tiffinType && Boolean(errors.tiffinType)}>
                     <Typography component="label" fontWeight={700} sx={{ mb:1 }}>Choose your meal</Typography>
-                    <ToggleButtonGroup exclusive fullWidth value={values.tiffinType} onChange={(_, value) => { if (value) { setFieldValue("tiffinType", value); setFieldTouched("tiffinType", true); } }} aria-label="Tiffin type" sx={{ gap:1, "& .MuiToggleButton-root":{borderRadius:3, border:"1px solid #cfded3", py:2, flexDirection:"column", textTransform:"none", lineHeight:1.3, px:0.5}, "& .Mui-selected":{bgcolor:"#def0e5!important",color:"#17674f!important"} }}>
+                    <ToggleButtonGroup exclusive fullWidth value={values.tiffinType} onChange={(_, value) => { if (value) { setFieldValue("tiffinType", value); setFieldTouched("tiffinType", true); } }} aria-label="Tiffin type" sx={{ gap:1, "& .MuiToggleButton-root":{borderRadius:3, border:"1px solid #c8dff8", py:2, flexDirection:"column", textTransform:"none", lineHeight:1.3, px:0.5}, "& .Mui-selected":{bgcolor:"#e7f2ff!important",color:"#176bc0!important"} }}>
                       {tiffinTypes.map(type => <ToggleButton key={type.value} value={type.value}><Typography fontWeight={800}>{type.name}</Typography><Typography variant="caption">{type.value === "full" ? "₹100" : type.value === "half" ? "₹70" : "Menu price"}</Typography></ToggleButton>)}
                     </ToggleButtonGroup>
                     {touched.tiffinType && errors.tiffinType && <FormHelperText>{errors.tiffinType}</FormHelperText>}
