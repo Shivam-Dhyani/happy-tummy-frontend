@@ -67,3 +67,34 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 } */
+
+
+/* Restrict an open dialog to the actual visible screen while the mobile
+   keyboard is showing. Header/actions stay accessible; content scrolls. */
+html.ht-keyboard-open .MuiDialog-root {
+  top: var(--ht-keyboard-top) !important;
+  bottom: auto !important;
+  height: var(--ht-keyboard-height) !important;
+}
+html.ht-keyboard-open .MuiDialog-root .MuiDialog-container {
+  align-items: flex-start;
+  box-sizing: border-box;
+  padding: 8px 0;
+}
+html.ht-keyboard-open .MuiDialog-root .MuiDialog-paper {
+  margin: 0 12px;
+  width: calc(100% - 24px);
+  max-height: calc(var(--ht-keyboard-height) - 16px);
+}
+html.ht-keyboard-open .MuiDialog-root .MuiDialogContent-root {
+  scroll-padding-block: 10px;
+}
+html.ht-keyboard-short .MuiDialog-root .MuiDialogTitle-root {
+  padding-block: 12px 10px;
+}
+html.ht-keyboard-short .MuiDialog-root .MuiDialogActions-root {
+  padding-block: 8px 10px;
+}
+html.ht-keyboard-page #root {
+  padding-bottom: var(--ht-keyboard-inset, 0px);
+}

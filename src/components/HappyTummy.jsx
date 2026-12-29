@@ -7,6 +7,7 @@ import DownloadRounded from "@mui/icons-material/DownloadRounded";
 import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
 const ManagerSection = lazy(() => import("./ManagerSection"));
 import LandingPage from "./LandingPage";
+import PasswordField from "./PasswordField";
 const EmployeeSection = lazy(() => import("./EmployeeWorkspace"));
 import "./Workspace.css";
 import { Provider, useDispatch, useSelector } from "react-redux";
@@ -62,9 +63,9 @@ function AccessDialog({ kind, onClose, onSuccess, onSwitch, forced=false, onSign
         <Typography color="text.secondary" sx={{mb:1.5}}>{inviting?"Choose your own password to join the company that invited you. This private link can be used only once.":changing ? (forced?"You signed in with a temporary password. Choose your personal password to finish setting up your account.":"Choose a new password to keep your account secure.") : register?"Create an independent workspace for your company. You’ll be its admin and can add employees from your dashboard.":"Sign in with your work email. We’ll automatically find your company and permissions."}</Typography>
         {register&&<><TextField fullWidth required label="Company name" autoComplete="organization" value={companyName} onChange={e=>setCompanyName(e.target.value)} margin="dense" inputProps={{maxLength:120}}/><TextField fullWidth required label="Your full name" autoComplete="name" value={name} onChange={e=>setName(e.target.value)} margin="dense" inputProps={{maxLength:120}}/></>}
         {!changing&&!inviting&&<TextField autoFocus={!register} fullWidth required type="email" label="Work email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} margin="dense"/>}
-        {changing&&!forced&&<TextField autoFocus fullWidth required type="password" label={forced?"Temporary password":"Current password"} autoComplete="current-password" value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)} margin="dense"/>}
-        <TextField fullWidth required type="password" label={changing||inviting?"New password":"Password"} helperText={choosing?"At least 12 characters.":undefined} autoComplete={choosing?"new-password":"current-password"} value={password} onChange={e=>setPassword(e.target.value)} margin="dense" inputProps={{maxLength:128}}/>
-        {choosing&&<TextField fullWidth required type="password" label="Confirm password" autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)} margin="dense"/>}
+        {changing&&!forced&&<PasswordField autoFocus fullWidth required label="Current password" autoComplete="current-password" value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)} margin="dense"/>}
+        <PasswordField fullWidth required label={changing||inviting?"New password":"Password"} helperText={choosing?"At least 12 characters.":undefined} autoComplete={choosing?"new-password":"current-password"} value={password} onChange={e=>setPassword(e.target.value)} margin="dense" inputProps={{maxLength:128}}/>
+        {choosing&&<PasswordField fullWidth required label="Confirm password" autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)} margin="dense"/>}
         {error&&<Alert sx={{mt:1}} severity="error">{error}</Alert>}
         {busy&&<Typography variant="caption" color="text.secondary">Connecting to your workspace. This can take a moment.</Typography>}
         {!changing&&!inviting&&<Box sx={{mt:2,pt:2,borderTop:"1px solid #dbe7f5"}}><Typography variant="body2" color="text.secondary">{register?"Already have an account?":"New company? Create your admin account. Invited employees can sign in directly."}</Typography><Button disabled={busy} onClick={()=>onSwitch(register?"login":"register")} sx={{px:0,mt:0.5}}>{register?"Sign in instead":"Create company workspace"}</Button></Box>}
