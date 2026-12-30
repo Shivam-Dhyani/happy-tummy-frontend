@@ -143,7 +143,7 @@ export default function HappyTummyApp() {
         </Toolbar>
       </AppBar>
       {notice && <Alert severity="info" onClose={() => setNotice("")}>{notice}</Alert>}
-      {restoring?<Box sx={{display:"grid",placeItems:"center",minHeight:"65vh",gap:1,alignContent:"center"}}><CircularProgress/><Typography color="text.secondary">Restoring your workspace…</Typography></Box>:restoreError?<Container maxWidth="sm" sx={{py:6}}><Alert severity="warning">Your workspace could not be reached. Your session hasn't been discarded.</Alert><Stack direction="row" gap={1} mt={2}><Button variant="contained" onClick={()=>{setRestoreError(false);setRestoring(true);}}>Retry</Button><Button onClick={home}>Sign out</Button></Stack></Container>:!session ? <LandingPage onDemo={openDemo} onLogin={() => setDialog("login")} onRegister={() => setDialog("register")}/> : (
+      {restoring?<Box sx={{display:"grid",placeItems:"center",minHeight:"65vh",gap:1,alignContent:"center"}}><CircularProgress/><Typography color="text.secondary">Restoring your workspace…</Typography></Box>:restoreError?<Container maxWidth="sm" sx={{py:6}}><Alert severity="warning">Your workspace could not be reached. Your session has not been discarded.</Alert><Stack direction="row" gap={1} mt={2}><Button variant="contained" onClick={()=>{setRestoreError(false);setRestoring(true);}}>Retry</Button><Button onClick={home}>Sign out</Button></Stack></Container>:!session ? <LandingPage onDemo={openDemo} onLogin={() => setDialog("login")} onRegister={() => setDialog("register")}/> : (
         <div className="ht-app">
           <Container maxWidth="lg" sx={{ pt:3 }}>
             <Box className="ht-workspace-head">

@@ -1,4 +1,5 @@
 import * as React from "react";
+import PropTypes from "prop-types";
 import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
 import Card from "@mui/material/Card";
@@ -82,4 +83,14 @@ const CardSkeleton = ({
   );
 };
 
+CardSkeleton.propTypes = {
+  id: PropTypes.string,
+  icon: PropTypes.elementType.isRequired,
+  title: PropTypes.string.isRequired,
+  subtitle: PropTypes.string,
+  cardColor: PropTypes.string,
+  readMoreLink: PropTypes.string,
+};
+
 export default React.memo(CardSkeleton);
+
